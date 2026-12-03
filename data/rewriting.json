@@ -57,7 +57,10 @@
    "lb_caps": [
     "1F",
     "2F",
-    "3F"
+    "3F",
+    "1F STRUCTURE PLAN",
+    "2F STRUCTURE PLAN",
+    "3F STRUCTURE PLAN"
    ]
   },
   {
