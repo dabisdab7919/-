@@ -153,13 +153,17 @@ class Site:
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="site-head wrap">
   <div class="head-row">
-    <a class="head-link" href="index.html">{OWNER}</a>
+    <span class="head-vol">VOL1.</span>
     <a class="masthead" href="index.html" aria-label="Value through Connection">Value <span class="thru">through</span> Connection</a>
-    <a class="head-link" href="mailto:{EMAIL}">Mail</a>
+    <span class="head-no">NO1.</span>
   </div>
   <div class="head-row2">
-    <a class="head-link" href="info.html"{head_cur('info')}>Info</a>
-    <span class="head-link">2026</span>
+    <nav class="head-nav" aria-label="메뉴">
+      <a class="head-link" href="index.html">{OWNER}</a>
+      <a class="head-link" href="index.html#projects"{head_cur('projects')}>Projects</a>
+      <a class="head-link" href="research.html"{head_cur('research')}>Research</a>
+      <a class="head-link head-mail" href="mailto:{EMAIL}" data-email="{EMAIL}">Mail<span class="mail-tip" role="status">{EMAIL}</span></a>
+    </nav>
   </div>
 </header>
 <main id="main" class="wrap">
@@ -241,6 +245,42 @@ class Site:
 {stories}  </div>
 {notes}{fig}</article>'''
         self.page(f'{slug}.html', f'{title_plain} — {OWNER}', body, desc=' '.join(deck_lines), current='')
+
+    def research(self):
+        """연구 보고서(PDF)를 책처럼 넘겨 볼 수 있는 페이지. 쪽 이미지는 docs/research/pages/001.webp ... 에 있음."""
+        pages = sorted((ROOT / 'docs' / 'research' / 'pages').glob('*.webp'))
+        n = len(pages)
+        leaves = ''
+        for k in range((n + 1) // 2):
+            f1 = pages[2 * k].name
+            f2 = pages[2 * k + 1].name if 2 * k + 1 < n else None
+            back = f'<div class="face back"><img data-src="research/pages/{f2}" alt="{2 * k + 2}쪽" draggable="false"></div>' if f2 else '<div class="face back"></div>'
+            leaves += (f'<div class="leaf" data-k="{k}"><div class="face front"><img data-src="research/pages/{f1}" alt="{2 * k + 1}쪽" draggable="false"></div>{back}</div>\n')
+        body = f'''<section class="research" data-pages="{n}">
+  <div class="research-head">
+    <span class="nyt-k">Research</span>
+    <h1 class="nyt-h1">숫자 너머의 가치</h1>
+    <div class="nyt-deck"><span class="dl">AI 시대, 기술과 윤리로 다시 쓰는</span> <span class="dl">감정평가사의 미래</span></div>
+    <div class="nyt-by">진로 조사 보고서 \u00b7 감정평가사 \u00b7 By Dabin Jeong</div>
+  </div>
+  <div class="book-stage">
+    <div class="book-view" aria-label="보고서 책 보기">
+      <div class="book" data-state="closed-start">
+{leaves}      </div>
+    </div>
+    <div class="book-single" hidden><img alt="" draggable="false"></div>
+  </div>
+  <div class="book-bar">
+    <button type="button" class="bk-btn bk-prev" aria-label="이전 쪽">\u2190</button>
+    <span class="bk-count" aria-live="polite">1 / {n}</span>
+    <button type="button" class="bk-btn bk-next" aria-label="다음 쪽">\u2192</button>
+    <label class="bk-go">쪽 이동 <input type="number" min="1" max="{n}" inputmode="numeric" aria-label="이동할 쪽 번호"></label>
+    <button type="button" class="bk-btn bk-zoom">확대 보기</button>
+    <a class="bk-btn bk-pdf" href="research/report.pdf" target="_blank" rel="noopener">PDF 열기 \u2197</a>
+  </div>
+  <p class="book-hint">책장을 누르거나 키보드 \u2190 \u2192 로 넘겨 보세요.</p>
+</section>'''
+        self.page('research.html', f'Research \u2014 {OWNER}', body, desc='숫자 너머의 가치 \u2014 AI 시대, 기술과 윤리로 다시 쓰는 감정평가사의 미래', current='research')
 
     def soon(self, slug, name):
         body = f'''<section class="plain">
@@ -338,6 +378,7 @@ class Site:
         self.out.mkdir(parents=True, exist_ok=True)
         self.index()
         self.info()
+        self.research()
         made = []
         for slug, name in PROJECTS:
             f = ROOT / 'data' / f'{slug}.json'
