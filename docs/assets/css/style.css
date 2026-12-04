@@ -371,3 +371,10 @@ article.nyt{margin-top:-1.3rem}   /* 상단 메뉴와 HOME 사이 여백을 줄�
 @media (min-width:701px){.book-single{display:none}}
 @media (max-width:700px){.book-view{display:none}.book-stage{padding:1rem 0}.book-hint{display:none}.bk-go{display:none}}
 @media (prefers-reduced-motion:reduce){.book,.leaf{transition-duration:.01s}}
+
+/* Mail: 마우스를 올리면 이메일 주소가 뜨고, 누르면 복사됨 */
+.head-mail{position:relative;cursor:copy}
+.mail-tip{position:absolute;right:0;top:calc(100% + .55rem);z-index:30;white-space:nowrap;padding:.5rem .7rem;background:var(--ink);color:#fff;font:400 .8rem/1 var(--sans);letter-spacing:.02em;opacity:0;visibility:hidden;transform:translateY(-3px);transition:opacity .2s,transform .2s,visibility .2s;pointer-events:none}
+.head-mail:hover .mail-tip,.head-mail:focus-visible .mail-tip,.head-mail.show .mail-tip{opacity:1;visibility:visible;transform:none}
+.head-mail.copied .mail-tip{background:#1f5f3a}
+.head-mail:hover{opacity:1}

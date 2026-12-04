@@ -3,6 +3,30 @@
   'use strict';
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* ---------- Mail: 이메일 주소 복사 ---------- */
+  var mailBtn = document.querySelector('.head-mail');
+  if(mailBtn){
+    var tip = mailBtn.querySelector('.mail-tip'), addr = mailBtn.getAttribute('data-email'), tm = null;
+    var done = function(ok){
+      tip.textContent = ok ? '복사되었습니다' : addr + ' (직접 복사해 주세요)';
+      mailBtn.classList.add('show'); mailBtn.classList.toggle('copied', ok);
+      clearTimeout(tm);
+      tm = setTimeout(function(){ mailBtn.classList.remove('show', 'copied'); tip.textContent = addr; }, 2000);
+    };
+    var legacy = function(){
+      var ta = document.createElement('textarea'); ta.value = addr; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select();
+      var ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
+      document.body.removeChild(ta); return ok;
+    };
+    mailBtn.addEventListener('click', function(e){
+      e.preventDefault();
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(addr).then(function(){ done(true); }, function(){ done(legacy()); });
+      } else done(legacy());
+    });
+  }
+
   /* ---------- 푸터 시계 ---------- */
   var clock = document.querySelector('[data-clock]');
   if(clock){
