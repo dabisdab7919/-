@@ -159,7 +159,7 @@ class Site:
   </div>
   <div class="head-row2">
     <nav class="head-nav" aria-label="메뉴">
-      <a class="head-link" href="index.html">{OWNER}</a>
+      <a class="head-link" href="info.html"{head_cur('info')}>{OWNER}</a>
       <a class="head-link" href="index.html#projects"{head_cur('projects')}>Projects</a>
       <a class="head-link" href="research.html"{head_cur('research')}>Research</a>
       <a class="head-link head-mail" href="mailto:{EMAIL}" data-email="{EMAIL}">Mail<span class="mail-tip" role="status">{EMAIL}</span></a>
