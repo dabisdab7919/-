@@ -162,7 +162,6 @@ class Site:
       <a class="head-link" href="index.html#projects"{head_cur('projects')}>Projects</a>
       <a class="head-link" href="research.html"{head_cur('research')}>Research</a>
     </nav>
-    <span class="head-link head-year">2026</span>
   </div>
 </header>
 <main id="main" class="wrap">

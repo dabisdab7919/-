@@ -28,7 +28,7 @@ img{max-width:100%}
 .head-link{font:700 1.5rem/1.1 var(--head);white-space:nowrap}
 .masthead{font:700 1.7rem/1.1 var(--head);letter-spacing:-.005em;text-align:center}
 .head-row2{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.35rem 0;border-bottom:1px solid #8c8c8c}
-.head-nav{display:flex;flex-wrap:wrap;gap:.2rem 2.4rem}
+.head-nav{display:grid;grid-template-columns:repeat(4,1fr);width:100%;text-align:center}
 .head-link:hover,.masthead:hover{opacity:.65}
 .head-link[aria-current="page"]{border-bottom:2px solid var(--ink)}
 
@@ -194,8 +194,7 @@ article.nyt{margin-top:-1.3rem}   /* 상단 메뉴와 HOME 사이 여백을 줄�
   :root{--wrap:calc(100% - 2rem)}
   .head-row{gap:.6rem}
   .head-link{font-size:1rem}
-  .head-nav{gap:.1rem 1.1rem}
-  .head-year{display:none}
+  .head-link{font-size:.95rem}
   .masthead{font-size:1.2rem;white-space:nowrap}
   .site-foot{font-size:1rem;grid-template-columns:1fr;gap:.4rem}
   .site-foot>:last-child{justify-self:start}
