@@ -155,15 +155,20 @@
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitFacts);
 
   /* ---------- Research: 책처럼 넘겨 보는 보고서 ---------- */
-  (function(){
-    var root = document.querySelector('.research'); if(!root) return;
+  [].forEach.call(document.querySelectorAll('.research'), function(root){
     var book = root.querySelector('.book'), leaves = [].slice.call(root.querySelectorAll('.leaf'));
     var total = +root.getAttribute('data-pages'), N = leaves.length;      /* N = 책장(앞뒤 2쪽) 수 */
     var countEl = root.querySelector('.bk-count'), goInput = root.querySelector('.bk-go input');
     var single = root.querySelector('.book-single'), sImg = single.querySelector('img');
     var cur = 0, sp = 1, busy = false;                                     /* cur: 넘겨진 책장 수 / sp: 한 쪽 보기에서 현재 쪽 */
     var mq = window.matchMedia('(max-width: 700px)');
-    function src(p){ return 'research/pages/' + ('00' + p).slice(-3) + '.webp'; }
+    var dir = root.getAttribute('data-dir');
+    function src(p){ return dir + '/' + ('00' + p).slice(-3) + '.webp'; }
+    function isActive(){            /* 화면 가운데에 가장 가까운 책이 키보드 입력을 받음 */
+      var best = null, bd = 1e9, mid = window.innerHeight / 2;
+      [].forEach.call(document.querySelectorAll('.research'), function(r){ var b = r.getBoundingClientRect(), d = Math.abs((b.top + b.bottom) / 2 - mid); if(b.bottom > 0 && b.top < window.innerHeight && d < bd){ bd = d; best = r; } });
+      return best === root;
+    }
     function load(k){ var l = leaves[k]; if(!l) return; [].forEach.call(l.querySelectorAll('img[data-src]'), function(im){ im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); }); }
     function preload(){ for(var k = cur - 3; k <= cur + 3; k++) if(k >= 0 && k < N) load(k); }
     function label(){
@@ -209,7 +214,7 @@
     root.querySelector('.bk-next').addEventListener('click', function(){ turn(1); });
     goInput.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ goTo(parseInt(goInput.value, 10)); goInput.blur(); } e.stopPropagation(); });
     document.addEventListener('keydown', function(e){
-      if(zoomOpen || e.target.tagName === 'INPUT') return;
+      if(zoomOpen || e.target.tagName === 'INPUT' || !isActive()) return;
       if(e.key === 'ArrowRight') turn(1); else if(e.key === 'ArrowLeft') turn(-1);
     });
     var tx = null;
@@ -240,7 +245,7 @@
     function layout(){ single.hidden = !mq.matches; if(mq.matches) show(sp); else paint(); }
     if(mq.addEventListener) mq.addEventListener('change', layout);
     paint(); layout();
-  })();
+  });
 
   /* ---------- 슬라이드쇼 ---------- */
   function initSlideshow(ss){
