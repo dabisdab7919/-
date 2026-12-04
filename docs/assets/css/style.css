@@ -31,7 +31,7 @@ img{max-width:100%}
 .head-link{font:700 1.2rem/1.1 var(--head);white-space:nowrap}
 .masthead{font:700 1.7rem/1.1 var(--head);letter-spacing:-.005em;text-align:center}
 .head-row2{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.35rem 0;border-bottom:1px solid #8c8c8c}
-.head-nav{display:grid;grid-template-columns:repeat(4,1fr);width:100%;text-align:center}
+.head-nav{display:flex;justify-content:space-between;align-items:baseline;width:100%}   /* 첫 탭은 선의 왼쪽 끝, 마지막 탭은 오른쪽 끝, 사이 간격은 같게 */
 .head-link:hover,.masthead:hover{opacity:.65}
 .head-link[aria-current="page"]{border-bottom:2px solid var(--ink)}
 
