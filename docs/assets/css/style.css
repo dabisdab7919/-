@@ -378,3 +378,21 @@ article.nyt{margin-top:-1.3rem}   /* 상단 메뉴와 HOME 사이 여백을 줄�
 .head-mail:hover .mail-tip,.head-mail:focus-visible .mail-tip,.head-mail.show .mail-tip{opacity:1;visibility:visible;transform:none}
 .head-mail.copied .mail-tip{background:#1f5f3a}
 .head-mail:hover{opacity:1}
+
+/* ----- 창 크기를 바꿔도 이미지 가로세로 비율이 변하지 않게 ----- */
+.nyt .nyt-lead-grid>.nyt-ss{aspect-ratio:var(--lar,1.5);align-self:start}
+.nyt .nyt-lead-grid>.nyt-ss::before{display:none}
+@media (min-width:901px){
+  .nyt .nyt-lead-grid{--u:min(1vw,18.43px);gap:calc(var(--u) * .625) calc(var(--u) * 1.78)}   /* 글자와 간격이 창 폭에 비례해 커지고 작아짐 */
+  .nyt-desc{font-size:var(--u)}
+  .nyt-desc .nyt-p{font-size:1em;margin:0 0 .42em}
+  .nyt-desc .nyt-lab{font-size:.8em;margin-bottom:.44em}
+  .nyt-desc .nyt-sep{padding-top:.67em;margin-top:.11em}
+  .nyt-facts-box{font-size:var(--u)}
+  .nyt-facts-box .nyt-lab{font-size:.8em;margin:-.2em 0 .33em}
+  .nyt-facts{column-gap:1em}
+  .nyt-facts dt{font-size:calc(.756em * var(--k,1))}
+  .nyt-facts dd{font-size:calc(.889em * var(--k,1))}
+  .nyt .nyt-row .ss-frame,.nyt .nyt-row.nyt-4 .ss-frame{height:auto;aspect-ratio:4/3}
+  .hero{min-height:0}
+}
