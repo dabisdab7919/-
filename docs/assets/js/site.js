@@ -130,6 +130,94 @@
   fitFacts(); window.addEventListener('resize', fitFacts); window.addEventListener('load', fitFacts);
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(fitFacts);
 
+  /* ---------- Research: 책처럼 넘겨 보는 보고서 ---------- */
+  (function(){
+    var root = document.querySelector('.research'); if(!root) return;
+    var book = root.querySelector('.book'), leaves = [].slice.call(root.querySelectorAll('.leaf'));
+    var total = +root.getAttribute('data-pages'), N = leaves.length;      /* N = 책장(앞뒤 2쪽) 수 */
+    var countEl = root.querySelector('.bk-count'), goInput = root.querySelector('.bk-go input');
+    var single = root.querySelector('.book-single'), sImg = single.querySelector('img');
+    var cur = 0, sp = 1, busy = false;                                     /* cur: 넘겨진 책장 수 / sp: 한 쪽 보기에서 현재 쪽 */
+    var mq = window.matchMedia('(max-width: 700px)');
+    function src(p){ return 'research/pages/' + ('00' + p).slice(-3) + '.webp'; }
+    function load(k){ var l = leaves[k]; if(!l) return; [].forEach.call(l.querySelectorAll('img[data-src]'), function(im){ im.src = im.getAttribute('data-src'); im.removeAttribute('data-src'); }); }
+    function preload(){ for(var k = cur - 3; k <= cur + 3; k++) if(k >= 0 && k < N) load(k); }
+    function label(){
+      if(mq.matches) return sp + ' / ' + total;
+      if(cur === 0) return '1 / ' + total;
+      if(cur >= N) return total + ' / ' + total;
+      return (2 * cur) + '\u2013' + (2 * cur + 1) + ' / ' + total;
+    }
+    function paint(){
+      leaves.forEach(function(l, k){
+        var f = k < cur;
+        l.classList.toggle('flipped', f);
+        if(!l.classList.contains('turning')) l.style.zIndex = f ? (k + 1) : (N - k);
+      });
+      book.setAttribute('data-state', cur === 0 ? 'closed-start' : (cur >= N ? 'closed-end' : 'open'));
+      countEl.textContent = label(); preload();
+    }
+    function turn(dir){
+      if(mq.matches){ show(sp + (dir > 0 ? 1 : -1)); return; }
+      var to = cur + dir; if(to < 0 || to > N || busy) return;
+      var l = leaves[dir > 0 ? cur : cur - 1]; busy = true;
+      l.classList.add('turning'); l.style.zIndex = N + 5;
+      cur = to; paint();
+      setTimeout(function(){ l.classList.remove('turning'); paint(); busy = false; }, 920);
+    }
+    function show(p){
+      p = Math.max(1, Math.min(total, p)); sp = p;
+      sImg.src = src(p); sImg.alt = p + '쪽'; countEl.textContent = label();
+      var nx = new Image(); nx.src = src(Math.min(total, p + 1));
+    }
+    function goTo(p){
+      p = Math.max(1, Math.min(total, p || 1));
+      if(mq.matches){ show(p); return; }
+      var to = (p % 2 === 1) ? (p - 1) / 2 : p / 2;
+      book.classList.add('no-anim'); cur = Math.min(N, to); paint();
+      void book.offsetWidth; book.classList.remove('no-anim');
+    }
+    leaves.forEach(function(l, k){
+      l.addEventListener('click', function(){ turn(k < cur ? -1 : 1); });
+      l.addEventListener('mousedown', function(e){ e.preventDefault(); });
+    });
+    root.querySelector('.bk-prev').addEventListener('click', function(){ turn(-1); });
+    root.querySelector('.bk-next').addEventListener('click', function(){ turn(1); });
+    goInput.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ goTo(parseInt(goInput.value, 10)); goInput.blur(); } e.stopPropagation(); });
+    document.addEventListener('keydown', function(e){
+      if(zoomOpen || e.target.tagName === 'INPUT') return;
+      if(e.key === 'ArrowRight') turn(1); else if(e.key === 'ArrowLeft') turn(-1);
+    });
+    var tx = null;
+    root.querySelector('.book-stage').addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; }, {passive:true});
+    root.querySelector('.book-stage').addEventListener('touchend', function(e){
+      if(tx === null) return; var dx = e.changedTouches[0].clientX - tx; tx = null;
+      if(Math.abs(dx) > 40) turn(dx < 0 ? 1 : -1);
+    }, {passive:true});
+    /* 확대 보기: 한 쪽씩 원래 크기로 */
+    var zoomOpen = false, zp = 1, zv = document.createElement('div');
+    zv.className = 'bk-zoomview';
+    zv.innerHTML = '<div class="zv-top"><span class="zv-count"></span></div><button class="zv-close" aria-label="닫기">&times;</button><button class="zv-prev" aria-label="이전 쪽">&#8249;</button><button class="zv-next" aria-label="다음 쪽">&#8250;</button><div class="zv-scroll"><img alt=""></div>';
+    document.body.appendChild(zv);
+    var zImg = zv.querySelector('img'), zCount = zv.querySelector('.zv-count'), zScroll = zv.querySelector('.zv-scroll');
+    function zshow(p){ zp = Math.max(1, Math.min(total, p)); zImg.src = src(zp); zImg.alt = zp + '쪽'; zCount.textContent = zp + ' / ' + total; zScroll.scrollTop = 0; }
+    function zclose(){ zv.classList.remove('open'); zoomOpen = false; document.documentElement.style.overflow = ''; goTo(zp); }
+    root.querySelector('.bk-zoom').addEventListener('click', function(){
+      var p = mq.matches ? sp : (cur === 0 ? 1 : (cur >= N ? total : 2 * cur + 1));
+      zoomOpen = true; zv.classList.add('open'); document.documentElement.style.overflow = 'hidden'; zshow(p);
+    });
+    zv.querySelector('.zv-close').addEventListener('click', zclose);
+    zv.querySelector('.zv-prev').addEventListener('click', function(){ zshow(zp - 1); });
+    zv.querySelector('.zv-next').addEventListener('click', function(){ zshow(zp + 1); });
+    document.addEventListener('keydown', function(e){
+      if(!zoomOpen) return;
+      if(e.key === 'Escape') zclose(); else if(e.key === 'ArrowRight') zshow(zp + 1); else if(e.key === 'ArrowLeft') zshow(zp - 1);
+    });
+    function layout(){ single.hidden = !mq.matches; if(mq.matches) show(sp); else paint(); }
+    if(mq.addEventListener) mq.addEventListener('change', layout);
+    paint(); layout();
+  })();
+
   /* ---------- 슬라이드쇼 ---------- */
   function initSlideshow(ss){
     var frame = ss.querySelector('.ss-frame');
