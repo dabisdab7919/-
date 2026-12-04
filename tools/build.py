@@ -215,6 +215,7 @@ class Site:
                         f'      <div class="nyt-h2">{s["title"]}</div>\n'
                         f'      {self.slideshow(imgs, alt, autoplay=s.get("autoplay"), nozoom=s.get("nozoom", False), borders=s.get("borders", ()), lbcaps=s.get("lb_caps"))}\n'
                         f'      <div class="nyt-rest">\n{cap_html}{summary}      </div>\n    </div>\n')
+        lar_style = f' style="--lar:{d["lead"]["ratio"]}"' if d['lead'].get('ratio') else ''
         deck_lines = [x.strip() for x in d.get('deck', '').split('|') if x.strip()]
         deck_html = ('<div class="nyt-deck">' + ''.join(f'<span class="dl">{x}</span> ' for x in deck_lines).strip() + '</div>') if deck_lines else ''
         row = 'nyt-row nyt-4' if len(d['stories']) == 4 else 'nyt-row'
@@ -234,7 +235,7 @@ class Site:
     <h1 class="nyt-h1">{d["title"]}</h1>
     {deck_html}
     <div class="nyt-by">{d["by"]}</div>
-    <div class="nyt-lead-grid{" no-text" if not (d["sections"] or rows) else ""}">
+    <div class="nyt-lead-grid{" no-text" if not (d["sections"] or rows) else ""}"{lar_style}>
       {self.slideshow(lead_imgs, lead_alt, autoplay=lead.get("autoplay"), wide=True)}
       {thumbs_html}
       {text_html}
