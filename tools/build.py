@@ -160,8 +160,8 @@ class Site:
   <div class="head-row2">
     <nav class="head-nav" aria-label="메뉴">
       <a class="head-link" href="index.html">{OWNER}</a>
-      <a class="head-link" href="info.html"{head_cur('info')}>Info</a>
-      <a class="head-link" href="index.html#projects"{head_cur('projects')}>Projects</a>
+      <a class="head-link" href="mailto:{EMAIL}">Mail</a>
+      <a class="head-link" href="index.html#projects"{head_cur('projects')}>Project</a>
       <a class="head-link" href="research.html"{head_cur('research')}>Research</a>
     </nav>
   </div>
