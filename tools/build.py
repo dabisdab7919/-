@@ -248,24 +248,36 @@ class Site:
         self.page(f'{slug}.html', f'{title_plain} — {OWNER}', body, desc=' '.join(deck_lines), current='')
 
     def research(self):
-        """연구 보고서(PDF)를 책처럼 넘겨 볼 수 있는 페이지. 쪽 이미지는 docs/research/pages/001.webp ... 에 있음."""
-        pages = sorted((ROOT / 'docs' / 'research' / 'pages').glob('*.webp'))
-        n = len(pages)
-        leaves = ''
-        for k in range((n + 1) // 2):
-            f1 = pages[2 * k].name
-            f2 = pages[2 * k + 1].name if 2 * k + 1 < n else None
-            back = f'<div class="face back"><img data-src="research/pages/{f2}" alt="{2 * k + 2}쪽" draggable="false"></div>' if f2 else '<div class="face back"></div>'
-            leaves += (f'<div class="leaf" data-k="{k}"><div class="face front"><img data-src="research/pages/{f1}" alt="{2 * k + 1}쪽" draggable="false"></div>{back}</div>\n')
-        body = f'''<section class="research" data-pages="{n}">
+        """연구·책자 PDF를 책처럼 넘겨 볼 수 있는 페이지. 쪽 이미지는 docs/research/<폴더>/pages/001.webp ... 에 있음."""
+        BOOKS = [
+            {'id': 'report', 'dir': 'research/pages', 'pdf': 'research/report.pdf', 'kicker': 'Research 01',
+             'title': '숫자 너머의 가치', 'deck': ['AI 시대, 기술과 윤리로 다시 쓰는', '감정평가사의 미래'],
+             'by': '진로 조사 보고서 \u00b7 감정평가사 \u00b7 By Dabin Jeong'},
+            {'id': 'booklet', 'dir': 'research/rewriting/pages', 'pdf': 'research/rewriting-booklet.pdf', 'kicker': 'Research 02',
+             'title': 'Rewriting the House', 'deck': ['Self-Actualization Residence for YOLD', 'Future in the Past, Future as Present'],
+             'by': '졸업전시 책자 \u00b7 Rewriting the House \u00b7 By Dabin Jeong'},
+        ]
+        body = ''
+        for bk in BOOKS:
+            pages = sorted((ROOT / 'docs' / bk['dir']).glob('*.webp'))
+            n = len(pages)
+            leaves = ''
+            for k in range((n + 1) // 2):
+                f1 = pages[2 * k].name
+                f2 = pages[2 * k + 1].name if 2 * k + 1 < n else None
+                back = f'<div class="face back"><img data-src="{bk["dir"]}/{f2}" alt="{2 * k + 2}쪽" draggable="false"></div>' if f2 else '<div class="face back"></div>'
+                leaves += (f'<div class="leaf" data-k="{k}"><div class="face front"><img data-src="{bk["dir"]}/{f1}" alt="{2 * k + 1}쪽" draggable="false"></div>{back}</div>\n')
+            deck = ' '.join(f'<span class="dl">{x}</span>' for x in bk['deck'])
+            tag = 'h1' if bk['id'] == 'report' else 'h2'
+            body += f'''<section class="research" id="{bk['id']}" data-pages="{n}" data-dir="{bk['dir']}">
   <div class="research-head">
-    <span class="nyt-k">Research</span>
-    <h1 class="nyt-h1">숫자 너머의 가치</h1>
-    <div class="nyt-deck"><span class="dl">AI 시대, 기술과 윤리로 다시 쓰는</span> <span class="dl">감정평가사의 미래</span></div>
-    <div class="nyt-by">진로 조사 보고서 \u00b7 감정평가사 \u00b7 By Dabin Jeong</div>
+    <span class="nyt-k">{bk['kicker']}</span>
+    <{tag} class="nyt-h1">{bk['title']}</{tag}>
+    <div class="nyt-deck">{deck}</div>
+    <div class="nyt-by">{bk['by']}</div>
   </div>
   <div class="book-stage">
-    <div class="book-view" aria-label="보고서 책 보기">
+    <div class="book-view" aria-label="{bk['title']} 책 보기">
       <div class="book" data-state="closed-start">
 {leaves}      </div>
     </div>
@@ -277,11 +289,12 @@ class Site:
     <button type="button" class="bk-btn bk-next" aria-label="다음 쪽">\u2192</button>
     <label class="bk-go">쪽 이동 <input type="number" min="1" max="{n}" inputmode="numeric" aria-label="이동할 쪽 번호"></label>
     <button type="button" class="bk-btn bk-zoom">확대 보기</button>
-    <a class="bk-btn bk-pdf" href="research/report.pdf" target="_blank" rel="noopener">PDF 열기 \u2197</a>
+    <a class="bk-btn bk-pdf" href="{bk['pdf']}" target="_blank" rel="noopener">PDF 열기 \u2197</a>
   </div>
-  <p class="book-hint">책장을 누르거나 키보드 \u2190 \u2192 로 넘겨 보세요.</p>
-</section>'''
-        self.page('research.html', f'Research \u2014 {OWNER}', body, desc='숫자 너머의 가치 \u2014 AI 시대, 기술과 윤리로 다시 쓰는 감정평가사의 미래', current='research')
+</section>
+'''
+        body += '<p class="book-hint">책장을 누르거나 키보드 \u2190 \u2192 로 넘겨 보세요.</p>'
+        self.page('research.html', f'Research \u2014 {OWNER}', body, desc='Research \u2014 숫자 너머의 가치, Rewriting the House 졸업전시 책자', current='research')
 
     def soon(self, slug, name):
         body = f'''<section class="plain">
